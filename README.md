@@ -2,9 +2,9 @@
 
 ## Overview
 
-The code in this replication package reproduces the simulation and Miami-Dade bail judge empirical results in "Optimal Categorical Instrumental Variables" (Wiemann, *Journal of Business & Economic Statistics*). The replication pipeline is orchestrated by [`scriptflow`](https://github.com/tlamadon/scriptflow/tree/ddml-jel) ([`sflow.py`](sflow.py)) and meant to run on a Slurm HPC cluster.
+The code in this replication package reproduces the simulation and Miami-Dade bail judge empirical results in "Optimal Categorical Instrumental Variables" (Wiemann, *Journal of Business & Economic Statistics*). The replication pipeline is run with [`scriptflow`](https://github.com/tlamadon/scriptflow/tree/ddml-jel) ([`sflow.py`](sflow.py)) on a Slurm HPC cluster.
 
-All computation runs inside a prebuilt Apptainer image (`replication_civ.sif`) that freezes the R software stack. A replicator edits only cluster settings and paths in `config.py` and supplies `apptainer`.
+All computation runs inside a prebuilt Apptainer image (`replication_civ.sif`) containing R 4.5.3 and all required packages. A replicator edits only cluster settings and paths in `config.py` and supplies `apptainer`.
 
 One application uses external microdata (`judge/`, Miami-Dade County bail courts). The two simulation studies (`sim_MK/` and `sim_approx/`) generate all samples in-memory.
 
@@ -65,15 +65,15 @@ Intermediate files generated at runtime:
 
 ### Software Requirements
 
-The pipeline runs inside a prebuilt Apptainer image (`replication_civ.sif`) that freezes the R software stack; replicators install no R packages on the host. Host requirements:
+The pipeline runs inside `replication_civ.sif`; replicators install no R packages on the host. Host requirements:
 
 - **Slurm HPC cluster** with **`apptainer`** on the compute nodes.
 - **Python >= 3.12** on the login/controller node to run `scriptflow`.
 - Provided image (in `CONTAINER_DIR`): `replication_civ.sif`.
 
-#### Frozen in the Apptainer image: R packages (R 4.5.3)
+#### R packages in `replication_civ.sif` (R 4.5.3)
 
-Pinned by the [rocker](https://rocker-project.org/) base (**R 4.5.3**) and the Posit Package Manager snapshot **2026-04-23**, with GitHub-pinned `civ` (`thomaswiemann/civ`, commit `8b14247`), `kcmeans` (`thomaswiemann/kcmeans`, commit `b02a5a5`), and `ManyIV` (`kolesarm/ManyIV`, commit `0b82852`). Versions baked into the image:
+Built on [rocker](https://rocker-project.org/) (**R 4.5.3**) using the Posit Package Manager snapshot **2026-04-23**, with GitHub-pinned `civ` (`thomaswiemann/civ`, commit `8b14247`), `kcmeans` (`thomaswiemann/kcmeans`, commit `b02a5a5`), and `ManyIV` (`kolesarm/ManyIV`, commit `0b82852`). Installed versions:
 
 | Package | Version | Package | Version |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Pinned by the [rocker](https://rocker-project.org/) base (**R 4.5.3**) and the P
 
 ### Controlled Randomness
 
-Each simulation cell dispatches 10 independent Slurm batch jobs x 100 replications = 1,000 replications. Because `run.R` sets `set.seed(seed + s - 1L)` at the top of each individual replication and runs `xgboost` (`nthreads = 1`) and `ranger` (`num.threads = 1`) single-threaded, every replication is order-independent and reproduces identically regardless of Slurm scheduling order.
+Each simulation cell dispatches 10 independent Slurm batch jobs x 100 replications = 1,000 replications. `run.R` sets `set.seed(seed + s - 1L)` at the start of each replication and runs `xgboost` (`nthreads = 1`) and `ranger` (`num.threads = 1`) single-threaded, so results do not depend on Slurm job order.
 
 ### Memory, Runtime, Storage Requirements
 
@@ -103,7 +103,7 @@ Each simulation cell dispatches 10 independent Slurm batch jobs x 100 replicatio
 
 | File | Role |
 |---|---|
-| `config.py` | Single source of truth for Slurm account, username, partition, modules, wall time, `JUDGE_DATA_ROOT`, and `CONTAINER_DIR`; edit before running |
+| `config.py` | Slurm settings and data/container paths; edit before running |
 | `sflow.py` | Master `scriptflow` pipeline; defines `check`, `all`, `judge`, `sim_mk`, and `sim_approx` flows, batch grids, and `SEED_VEC` |
 | `preflight.py` | Verifies the container image and input data files exist (`scriptflow run check`) |
 | `_functions/estimators.R` | Shared `csolve()`, `ols`, `tsls`, `liml` (homoskedastic and HHN CSE), `hc1_ivreg`, `projector`, `jackknife_iv`, `rlasso_iv`, and `estimate_all()` |
