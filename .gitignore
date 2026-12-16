@@ -7,7 +7,6 @@
 *.Rproj
 *.RData
 __pycache__/
-containers/
 container/sif/
 *.sif
 data/

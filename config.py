@@ -33,5 +33,5 @@ DATA_ROOT       = os.path.join(PROJECT_ROOT, "data")
 JUDGE_DATA_ROOT = os.path.join(DATA_ROOT, "judge")
 
 # Where the provided Apptainer image is stored
-CONTAINER_DIR   = os.path.join(PROJECT_ROOT, "containers")
+CONTAINER_DIR   = os.path.join(PROJECT_ROOT, "container")
 APPTAINER_IMAGE = os.path.join(CONTAINER_DIR, "replication_civ.sif")

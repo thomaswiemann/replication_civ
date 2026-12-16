@@ -22,11 +22,11 @@ One application uses external microdata (`judge/`, Miami-Dade County bail courts
 
 ### Overview of Data Repository
 
-External data are **not** included in this replication package and must be downloaded from the public archive into `data/judge/` (`JUDGE_DATA_ROOT` in `config.py`; the provided image goes in `containers/`):
+External data are **not** included in this replication package and must be downloaded from the public archive into `data/judge/` (`JUDGE_DATA_ROOT` in `config.py`; the provided image goes in `container/`):
 
 ```text
 replication_civ/
-├── containers/                                  # CONTAINER_DIR in config.py
+├── container/                                   # CONTAINER_DIR in config.py
 │   └── replication_civ.sif                      # [provided] Apptainer image
 └── data/                                        # DATA_ROOT in config.py
     └── judge/                                   # JUDGE_DATA_ROOT in config.py
@@ -144,11 +144,10 @@ pip install git+https://github.com/tlamadon/scriptflow.git@ddml-jel
 
 ### 3. Obtain the container image
 
-Place the provided Apptainer image `replication_civ.sif` at `containers/replication_civ.sif` (or set `CONTAINER_DIR` in `config.py` to another directory), or pull it directly from GHCR:
+Place the provided Apptainer image `replication_civ.sif` at `container/replication_civ.sif` (or set `CONTAINER_DIR` in `config.py` to another directory), or pull it directly from GHCR:
 
 ```bash
-mkdir -p containers
-apptainer pull containers/replication_civ.sif docker://ghcr.io/thomaswiemann/replication_civ:latest
+apptainer pull container/replication_civ.sif docker://ghcr.io/thomaswiemann/replication_civ:latest
 ```
 
 ### 4. Place data files
@@ -170,7 +169,7 @@ SLURM_MAXSIZE   = 120
 PROJECT_ROOT    = os.path.dirname(os.path.abspath(__file__))
 DATA_ROOT       = os.path.join(PROJECT_ROOT, "data")
 JUDGE_DATA_ROOT = os.path.join(DATA_ROOT, "judge")        # holds clean_Miami_data.dta
-CONTAINER_DIR   = os.path.join(PROJECT_ROOT, "containers") # holds replication_civ.sif
+CONTAINER_DIR   = os.path.join(PROJECT_ROOT, "container") # holds replication_civ.sif
 ```
 
 ### 6. Verify your setup

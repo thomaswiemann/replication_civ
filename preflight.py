@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import APPTAINER_IMAGE, JUDGE_DATA_ROOT
 
 CHECKS = {
-    "containers": [APPTAINER_IMAGE],
+    "container": [APPTAINER_IMAGE],
     "judge": [f"{JUDGE_DATA_ROOT}/clean_Miami_data.dta"],
     "sim_mk": [],
     "sim_approx": [],
